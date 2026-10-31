@@ -1,0 +1,7 @@
+build/
+build-tsan/
+docs/
+cmake-build-*/
+.idea/
+*.o
+*.a
