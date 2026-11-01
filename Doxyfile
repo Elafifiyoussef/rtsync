@@ -1,0 +1,8 @@
+PROJECT_NAME           = "librtsync"
+INPUT                  = include README.md
+RECURSIVE              = YES
+OUTPUT_DIRECTORY       = docs
+GENERATE_LATEX         = NO
+USE_MDFILE_AS_MAINPAGE = README.md
+WARN_IF_UNDOCUMENTED   = YES
+QUIET                  = YES

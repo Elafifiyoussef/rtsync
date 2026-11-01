@@ -1,6 +1,66 @@
-cmake_minimum_required(VERSION 4.3)
-project(rtsync C)
+cmake_minimum_required(VERSION 3.16)
+project(rtsync VERSION 0.1.0 LANGUAGES C)
 
+# ---------------------------------------------------------------------
+# Language: C11, no compiler extensions
+# ---------------------------------------------------------------------
 set(CMAKE_C_STANDARD 11)
+set(CMAKE_C_STANDARD_REQUIRED ON)
+set(CMAKE_C_EXTENSIONS OFF)
 
-add_library(rtsync STATIC library.c)
+# Default to a Debug build when none is given (keeps -g for the debugger)
+if (NOT CMAKE_BUILD_TYPE AND NOT CMAKE_CONFIGURATION_TYPES)
+    set(CMAKE_BUILD_TYPE Debug CACHE STRING "Build type" FORCE)
+endif ()
+
+# ---------------------------------------------------------------------
+# Options
+# ---------------------------------------------------------------------
+option(RTSYNC_WERROR "Treat compiler warnings as errors" ON)
+
+# ---------------------------------------------------------------------
+# Dependencies
+# ---------------------------------------------------------------------
+find_package(Threads REQUIRED)
+
+# ---------------------------------------------------------------------
+# The library: librtsync.a
+# Sources are listed explicitly (no glob) so that adding a file shows
+# up as a change in Git.
+# ---------------------------------------------------------------------
+add_library(rtsync STATIC
+        src/rtsync_common.c
+        src/rtsync_mutex.c
+        src/rtsync_sem.c
+        src/rtsync_queue.c
+        src/rtsync_barrier.c
+        src/rtsync_rwlock.c
+        src/rtsync_pool.c
+
+        src/rtsync_internal.h
+        include/rtsync/rtsync.h
+        include/rtsync/rtsync_common.h
+        include/rtsync/rtsync_mutex.h
+        include/rtsync/rtsync_sem.h
+        include/rtsync/rtsync_queue.h
+        include/rtsync/rtsync_barrier.h
+        include/rtsync/rtsync_rwlock.h
+        include/rtsync/rtsync_pool.h
+)
+
+# Public headers (include/) are visible to users of the library.
+# src/ holds the private headers and stays hidden.
+target_include_directories(rtsync
+        PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include
+        PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src
+)
+
+# Expose the POSIX functions we need (clocks, timed locks) on glibc
+target_compile_definitions(rtsync PRIVATE _GNU_SOURCE)
+
+target_compile_options(rtsync PRIVATE -Wall -Wextra)
+if (RTSYNC_WERROR)
+    target_compile_options(rtsync PRIVATE -Werror)
+endif ()
+
+target_link_libraries(rtsync PUBLIC Threads::Threads)
