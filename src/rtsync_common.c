@@ -14,6 +14,13 @@ int rtsync_pi_mutex_init(pthread_mutex_t *m) {
         return rc;
 
     rc = pthread_mutexattr_setprotocol(&attr, PTHREAD_PRIO_INHERIT);
+    
+    // just for dev because priority inheritance isn't supported by windows
+    if(rc == ENOTSUP || rc == EINVAL){
+        rc = 0;
+    }
+    
+    
     if (rc == 0)
         rc = pthread_mutexattr_settype(&attr, PTHREAD_MUTEX_ERRORCHECK);
     if (rc == 0)
