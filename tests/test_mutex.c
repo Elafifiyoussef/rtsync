@@ -1,18 +1,7 @@
 #include<rtsync/rtsync.h>
 #include "test_util.h"
 #include<pthread.h>
-#include<unistd.h>
 #include<errno.h>
-#include<time.h>
-
-
-static void sleep_ms(unsigned int ms){
-    struct timespec ts = {
-        .tv_sec = ms / 1000,
-        .tv_nsec = (long)(ms % 1000) * 1000000L
-    };
-    nanosleep(&ts, NULL);
-}
 
 //
 // Normal Lifecycle
@@ -133,7 +122,7 @@ static void test_contention_and_timeout(){
 
 
 int main() {
-    printf("test_mutex : \n");
+    printf("test_mutex:\n");
     RUN(test_lifecycle);
     RUN(test_null_args);
     RUN(test_errorcheck);

@@ -40,6 +40,12 @@ int rtsync_cond_init(pthread_cond_t *c) {
         return rc;
 
     rc = pthread_condattr_setclock(&attr, CLOCK_MONOTONIC);
+
+    // just for dev because priority inheritance isn't supported by windows
+    if(rc == ENOTSUP || rc == EINVAL){
+        rc = 0;
+    }
+
     if (rc == 0)
         rc = pthread_cond_init(c, &attr);
 
@@ -67,8 +73,13 @@ int rtsync_deadline_from_ms(uint32_t timeout_ms, struct timespec *out) {
         return EINVAL;
 
     struct timespec now;
+#if defined(_WIN32) || defined(__MINGW32__)
+    if (clock_gettime(CLOCK_REALTIME, &now) != 0)
+        return errno;
+#else
     if (clock_gettime(CLOCK_MONOTONIC, &now) != 0)
         return errno;
+#endif
     return rtsync_timespec_add_ms(&now, timeout_ms, out);
 }
 

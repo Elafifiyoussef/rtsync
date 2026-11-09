@@ -69,3 +69,7 @@ enable_testing()
 add_executable(test_mutex tests/test_mutex.c)
 target_link_libraries(test_mutex PRIVATE rtsync Threads::Threads)
 add_test(NAME test_mutex COMMAND test_mutex)
+
+add_executable(test_sem tests/test_sem.c)
+target_link_libraries(test_sem PRIVATE rtsync Threads::Threads)
+add_test(NAME test_sem COMMAND test_sem)

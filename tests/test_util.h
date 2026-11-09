@@ -51,6 +51,15 @@ static inline double now_ms(void) {
     return (double) t.tv_sec * 1000.0 + (double) t.tv_nsec / 1e6;
 }
 
+/** Sleep for the given number of milliseconds. */
+static inline void sleep_ms(unsigned int ms) {
+    struct timespec ts = {
+        .tv_sec = (time_t)(ms / 1000u),
+        .tv_nsec = (long)(ms % 1000u) * 1000000L
+    };
+    nanosleep(&ts, NULL);
+}
+
 /** Print the summary; return it from main(). */
 static inline int test_report(void) {
     const int f = atomic_load(&g_failures);
