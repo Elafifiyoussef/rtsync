@@ -122,5 +122,10 @@ int rtsync_mutex_unlock(rtsync_mutex_t *m) {
         atomic_store(&m->is_locked, false);
     }
 
+#if defined(_WIN32) || defined(__MINGW32__)
+    // winpthreads returns EINVAL for "not the owner"; the API promises EPERM.
+    if(rc == EINVAL) rc = EPERM;
+#endif
+
     return rc;
 }
