@@ -91,7 +91,7 @@ int rtsync_mutex_timedlock(rtsync_mutex_t *m, uint32_t timeout_ms) {
     
     if(rc != 0) return rc;
     
-    return pthread_mutex_clocklock(&m->lock, CLOCK_MONOTONIC, &deadline);
+    rc = pthread_mutex_clocklock(&m->lock, CLOCK_MONOTONIC, &deadline);
 #else
     struct timespec now, deadline;
 
