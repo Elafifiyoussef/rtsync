@@ -81,3 +81,7 @@ add_test(NAME test_rwlock COMMAND test_rwlock)
 add_executable(test_barrier tests/test_barrier.c)
 target_link_libraries(test_barrier PRIVATE rtsync Threads::Threads)
 add_test(NAME test_barrier COMMAND test_barrier)
+
+add_executable(test_queue tests/test_queue.c)
+target_link_libraries(test_queue PRIVATE rtsync Threads::Threads)
+add_test(NAME test_queue COMMAND test_queue)
