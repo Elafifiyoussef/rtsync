@@ -91,7 +91,7 @@ int rtsync_mutex_timedlock(rtsync_mutex_t *m, uint32_t timeout_ms) {
     
     if(rc != 0) return rc;
     
-    return pthread_mutex_clocklock(&m->lock, CLOCK_MONOTONIC, &deadline);
+    rc = pthread_mutex_clocklock(&m->lock, CLOCK_MONOTONIC, &deadline);
 #else
     struct timespec now, deadline;
 
@@ -121,6 +121,11 @@ int rtsync_mutex_unlock(rtsync_mutex_t *m) {
     if(rc == 0){
         atomic_store(&m->is_locked, false);
     }
+
+#if defined(_WIN32) || defined(__MINGW32__)
+    // winpthreads returns EINVAL for "not the owner"; the API promises EPERM.
+    if(rc == EINVAL) rc = EPERM;
+#endif
 
     return rc;
 }
