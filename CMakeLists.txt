@@ -73,3 +73,7 @@ add_test(NAME test_mutex COMMAND test_mutex)
 add_executable(test_sem tests/test_sem.c)
 target_link_libraries(test_sem PRIVATE rtsync Threads::Threads)
 add_test(NAME test_sem COMMAND test_sem)
+
+add_executable(test_rwlock tests/test_rwlock.c)
+target_link_libraries(test_rwlock PRIVATE rtsync Threads::Threads)
+add_test(NAME test_rwlock COMMAND test_rwlock)
