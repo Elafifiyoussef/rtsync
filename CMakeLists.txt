@@ -66,6 +66,7 @@ endif ()
 target_link_libraries(rtsync PUBLIC Threads::Threads)
 
 enable_testing()
+
 add_executable(test_mutex tests/test_mutex.c)
 target_link_libraries(test_mutex PRIVATE rtsync Threads::Threads)
 add_test(NAME test_mutex COMMAND test_mutex)
@@ -89,3 +90,23 @@ add_test(NAME test_queue COMMAND test_queue)
 add_executable(test_pool tests/test_pool.c)
 target_link_libraries(test_pool PRIVATE rtsync Threads::Threads)
 add_test(NAME test_pool COMMAND test_pool)
+
+
+# Usage Examples
+option(RTSYNC_BUILD_EXAMPLES "Build usage examples" ON)
+if (RTSYNC_BUILD_EXAMPLES)
+    add_executable(example_sensor_pipeline examples/example_sensor_pipeline.c)
+    target_link_libraries(example_sensor_pipeline PRIVATE rtsync Threads::Threads)
+    add_executable(example_control_loop examples/example_control_loop.c)
+    target_link_libraries(example_control_loop PRIVATE rtsync Threads::Threads)
+endif ()
+
+
+# Quantitative Benchmarks
+option(RTSYNC_BUILD_BENCHMARKS "Build benchmarks" ON)
+if (RTSYNC_BUILD_BENCHMARKS)
+    add_executable(bench_sync bench/bench_sync.c)
+    target_link_libraries(bench_sync PRIVATE rtsync Threads::Threads)
+    add_executable(bench_queue bench/bench_queue.c)
+    target_link_libraries(bench_queue PRIVATE rtsync Threads::Threads)
+endif ()
