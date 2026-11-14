@@ -14,7 +14,7 @@ do { \
 atomic_fetch_add(& g_checks, 1); \
 if (! (cond)) { \
 atomic_fetch_add(& g_failures, 1); \
-fprintf(stderr, " FAIL % s: % d: % s\n", __FILE__, __LINE__, #cond); \
+fprintf(stderr, " FAIL %s: %d: %s\n", __FILE__, __LINE__, #cond); \
 } \
 } while (0)
 
@@ -24,7 +24,7 @@ long long a_ = (long long)(actual), e_ = (long long)(expected); \
 atomic_fetch_add(& g_checks, 1); \
 if (a_ != e_) { \
 atomic_fetch_add(& g_failures, 1); \
-fprintf(stderr, " FAIL % s: % d: % s = % lld, expected % lld\n", \
+fprintf(stderr, " FAIL %s: %d: %s = %lld, expected %lld\n", \
 __FILE__, __LINE__, #actual, a_, e_); \
 } \
 } while (0)
@@ -36,13 +36,13 @@ double d_ = (a_ > e_) ? (a_ - e_) : (e_ - a_); \
 atomic_fetch_add(& g_checks, 1); \
 if (d_ > t_) { \
 atomic_fetch_add(& g_failures, 1); \
-fprintf(stderr, " FAIL % s: % d: % s = % .3f, expected % .3f +/- % .3f\n", \
+fprintf(stderr, " FAIL %s: %d: %s = %.3f, expected %.3f +/- %.3f\n", \
 __FILE__, __LINE__, #actual, a_, e_, t_); \
 } \
 } while (0)
 
 /** Run one test function and print its name. */
-#define RUN(fn) do { printf(" % s\n", #fn); fn(); } while (0)
+#define RUN(fn) do { printf(" %s\n", #fn); fn(); } while (0)
 
 /** Milliseconds on CLOCK_MONOTONIC. */
 static inline double now_ms(void) {
@@ -63,7 +63,7 @@ static inline void sleep_ms(unsigned int ms) {
 /** Print the summary; return it from main(). */
 static inline int test_report(void) {
     const int f = atomic_load(&g_failures);
-    printf(" % d checks, % d failed\n", atomic_load(&g_checks), f);
+    printf(" %d checks, %d failed\n", atomic_load(&g_checks), f);
     return f ? 1 : 0;
 }
 

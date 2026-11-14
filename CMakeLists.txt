@@ -91,6 +91,10 @@ add_executable(test_pool tests/test_pool.c)
 target_link_libraries(test_pool PRIVATE rtsync Threads::Threads)
 add_test(NAME test_pool COMMAND test_pool)
 
+add_executable(test_common tests/test_common.c)
+target_link_libraries(test_common PRIVATE rtsync Threads::Threads)
+add_test(NAME test_common COMMAND test_common)
+
 
 # Usage Examples
 option(RTSYNC_BUILD_EXAMPLES "Build usage examples" ON)

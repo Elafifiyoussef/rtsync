@@ -2,6 +2,17 @@
 #include "../src/rtsync_internal.h"   /* helpers are private: tested on purpose */
 #include "test_util.h"
 
+#if defined(_WIN32) || defined(__MINGW32__)
+/* MinGW build: realtime deadlines, EINVAL for a non-owner unlock, coarse (~15 ms) timer ticks */
+#define DEADLINE_CLOCK CLOCK_REALTIME
+#define NOT_OWNER_ERR EINVAL
+#define WAIT_TOL_MS 30.0
+#else
+#define DEADLINE_CLOCK CLOCK_MONOTONIC
+#define NOT_OWNER_ERR EPERM
+#define WAIT_TOL_MS 15.0
+#endif
+
 static void test_add_ms_normalizes_nsec(void) {
     struct timespec base = {.tv_sec = 10, .tv_nsec = 900000000L}, out;
     CHECK_EQ_INT(rtsync_timespec_add_ms(&base, 250, &out), 0);
@@ -41,7 +52,7 @@ static void test_null_arguments(void) {
 
 static void test_deadline_is_in_the_future(void) {
     struct timespec before, dl;
-    clock_gettime(CLOCK_MONOTONIC, &before);
+    clock_gettime(DEADLINE_CLOCK, &before);
     CHECK_EQ_INT(rtsync_deadline_from_ms(100, &dl), 0);
     double diff = (double) (dl.tv_sec - before.tv_sec) * 1000.0
                   + (double) (dl.tv_nsec - before.tv_nsec) / 1e6;
@@ -54,7 +65,7 @@ static void test_pi_mutex_is_errorcheck(void) {
     CHECK_EQ_INT(pthread_mutex_lock(&m), 0);
     CHECK_EQ_INT(pthread_mutex_lock(&m), EDEADLK); /* no silent deadlock */
     CHECK_EQ_INT(pthread_mutex_unlock(&m), 0);
-    CHECK_EQ_INT(pthread_mutex_unlock(&m), EPERM); /* not owner any more */
+    CHECK_EQ_INT(pthread_mutex_unlock(&m), NOT_OWNER_ERR); /* not owner any more */
     CHECK_EQ_INT(pthread_mutex_destroy(&m), 0);
 }
 
@@ -70,7 +81,7 @@ static void test_timed_wait_times_out(void) {
     double t0 = now_ms();
     CHECK_EQ_INT(rtsync_deadline_from_ms(50, &dl), 0);
     CHECK_EQ_INT(rtsync_timed_wait(&c, &m, &dl), ETIMEDOUT);
-    CHECK_NEAR(now_ms() - t0, 50.0, 15.0);
+    CHECK_NEAR(now_ms() - t0, 50.0, WAIT_TOL_MS);
 
     pthread_mutex_unlock(&m);
     pthread_cond_destroy(&c);
