@@ -17,7 +17,7 @@ struct rtsync_mutex{
 int rtsync_mutex_create(rtsync_mutex_t **m) { 
     if(m == NULL) return EINVAL;
 
-    rtsync_mutex_t *obj = malloc(sizeof(struct rtsync_mutex));
+    rtsync_mutex_t *obj = malloc(sizeof *obj);
 
     if(obj == NULL) return ENOMEM;
     

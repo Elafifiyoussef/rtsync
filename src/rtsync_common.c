@@ -14,19 +14,21 @@ int rtsync_pi_mutex_init(pthread_mutex_t *m) {
         return rc;
 
     rc = pthread_mutexattr_setprotocol(&attr, PTHREAD_PRIO_INHERIT);
-    
-    // just for dev because priority inheritance isn't supported by windows
-    if(rc == ENOTSUP || rc == EINVAL){
+
+#if defined(_WIN32) || defined(__MINGW32__)
+    /* Dev only: winpthreads has no priority inheritance, so keep going without it.
+       On Linux this error is real and must be returned. */
+    if (rc == ENOTSUP || rc == EINVAL)
         rc = 0;
-    }
-    
-    
+#endif
+
+
     if (rc == 0)
         rc = pthread_mutexattr_settype(&attr, PTHREAD_MUTEX_ERRORCHECK);
     if (rc == 0)
         rc = pthread_mutex_init(m, &attr);
 
-    pthread_mutexattr_destroy(&attr); /* always released */
+    pthread_mutexattr_destroy(&attr);
     return rc;
 }
 
@@ -41,10 +43,12 @@ int rtsync_cond_init(pthread_cond_t *c) {
 
     rc = pthread_condattr_setclock(&attr, CLOCK_MONOTONIC);
 
-    // just for dev because priority inheritance isn't supported by windows
-    if(rc == ENOTSUP || rc == EINVAL){
+#if defined(_WIN32) || defined(__MINGW32__)
+    /* Dev only: winpthreads cannot bind a condvar to CLOCK_MONOTONIC, so it keeps
+       CLOCK_REALTIME (rtsync_deadline_from_ms uses the same clock there). */
+    if (rc == ENOTSUP || rc == EINVAL)
         rc = 0;
-    }
+#endif
 
     if (rc == 0)
         rc = pthread_cond_init(c, &attr);
